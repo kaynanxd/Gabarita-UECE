@@ -55,12 +55,13 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
     setError(null);
 
     const params = new URLSearchParams({ quantity: String(quantity) });
+    const useSubjects = phases.length === 0 || phases.includes(1);
+    const useCourseGroup = phases.length === 0 || phases.includes(2);
+
     if (editions.length) params.set("editions", editions.join(","));
     if (phases.length) params.set("phases", phases.join(","));
-    if (subjects.length) params.set("subjects", subjects.join(","));
-    if (phases.length === 0 || phases.includes(2)) {
-      params.set("courseGroup", String(courseGroup));
-    }
+    if (subjects.length && useSubjects) params.set("subjects", subjects.join(","));
+    if (useCourseGroup) params.set("courseGroup", String(courseGroup));
 
     try {
       const response = await fetch(`/api/questions?${params.toString()}`);
@@ -148,7 +149,6 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
         <header className="flex items-center justify-between gap-4 border-b border-slate-200 pb-5">
-          <Brand compact />
           <button
             type="button"
             onClick={reset}
@@ -182,15 +182,14 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
               type="button"
               onClick={() => setCurrentIndex(index)}
               aria-label={`Ir para questão ${index + 1}`}
-              className={`h-8 w-8 rounded-lg text-xs font-bold ${
-                flagged.includes(question.id)
+              className={`h-8 w-8 rounded-lg text-xs font-bold ${flagged.includes(question.id)
                   ? "bg-amber-400 text-slate-900"
                   : index === currentIndex
                     ? "bg-blue-600 text-white"
                     : answers[question.id]
                       ? "bg-blue-600 text-white"
                       : "bg-slate-100 text-slate-500"
-              }`}
+                }`}
             >
               {index + 1}
             </button>
@@ -212,11 +211,10 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
             <button
               type="button"
               onClick={() => toggle(currentQuestion.id, flagged, setFlagged)}
-              className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                flagged.includes(currentQuestion.id)
+              className={`inline-flex items-center gap-1.5 text-xs font-bold ${flagged.includes(currentQuestion.id)
                   ? "text-amber-700"
                   : "text-slate-500 hover:text-slate-900"
-              }`}
+                }`}
             >
               <Flag
                 size={14}
@@ -278,19 +276,17 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
 
           {showFeedback && (
             <div
-              className={`mt-6 rounded-xl border px-4 py-3 text-sm ${
-                selectedAnswer === currentQuestion.correctAlternativeId
+              className={`mt-6 rounded-xl border px-4 py-3 text-sm ${selectedAnswer === currentQuestion.correctAlternativeId
                   ? "border-blue-200 bg-blue-50 text-blue-900"
                   : "border-rose-500/40 bg-rose-500/10 text-rose-800"
-              }`}
+                }`}
             >
               {selectedAnswer === currentQuestion.correctAlternativeId
                 ? "Resposta correta!"
-                : `Resposta incorreta. A alternativa correta é ${
-                    currentQuestion.alternatives.find(
-                      (alternative) => alternative.id === currentQuestion.correctAlternativeId
-                    )?.label ?? "indisponível"
-                  }.`}
+                : `Resposta incorreta. A alternativa correta é ${currentQuestion.alternatives.find(
+                  (alternative) => alternative.id === currentQuestion.correctAlternativeId
+                )?.label ?? "indisponível"
+                }.`}
             </div>
           )}
 
@@ -382,11 +378,13 @@ function Setup(props: SetupProps) {
     onStart,
   } = props;
 
+  const showSubjects = phases.length === 0 || phases.includes(1);
+  const showCourseGroup = phases.length === 0 || phases.includes(2);
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
         <header className="mb-10">
-          <Brand />
         </header>
 
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60 sm:p-10">
@@ -402,7 +400,7 @@ function Setup(props: SetupProps) {
           </p>
 
           <div className="mt-10 grid gap-8 border-t border-slate-200 pt-8">
-            <FilterGroup title="Fase" hint="Escolha uma fase ou inclua as duas.">
+            <FilterGroup title="Fase" hint="Escolha uma fase ou deixe em Todas.">
               <ToggleButton active={phases.length === 0} onClick={() => setPhases([])}>
                 Todas
               </ToggleButton>
@@ -410,7 +408,7 @@ function Setup(props: SetupProps) {
                 <ToggleButton
                   key={phase}
                   active={phases.includes(phase)}
-                  onClick={() => toggle(phase, phases, setPhases)}
+                  onClick={() => setPhases(phases.includes(phase) ? [] : [phase])}
                 >
                   {phase}ª fase
                 </ToggleButton>
@@ -432,19 +430,21 @@ function Setup(props: SetupProps) {
               ))}
             </FilterGroup>
 
-            <FilterGroup title="Disciplina" hint="Deixe sem seleção para sortear entre todas.">
-              {filters.subjects.map((subject) => (
-                <ToggleButton
-                  key={subject.id}
-                  active={subjects.includes(subject.id)}
-                  onClick={() => toggle(subject.id, subjects, setSubjects)}
-                >
-                  {subject.label}
-                </ToggleButton>
-              ))}
-            </FilterGroup>
+            {showSubjects && (
+              <FilterGroup title="Disciplina" hint="Deixe sem seleção para sortear entre todas.">
+                {filters.subjects.map((subject) => (
+                  <ToggleButton
+                    key={subject.id}
+                    active={subjects.includes(subject.id)}
+                    onClick={() => toggle(subject.id, subjects, setSubjects)}
+                  >
+                    {subject.label}
+                  </ToggleButton>
+                ))}
+              </FilterGroup>
+            )}
 
-            {(phases.length === 0 || phases.includes(2)) && (
+            {showCourseGroup && (
               <FilterGroup
                 title="Grupo de cursos da 2ª fase"
                 hint="Define as três provas de 20 questões do simulado completo."
@@ -516,23 +516,6 @@ function Setup(props: SetupProps) {
   );
 }
 
-function Brand({ compact = false }: { compact?: boolean }) {
-  return (
-    <Link
-      href="/"
-      className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
-    >
-      <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white">
-        <GraduationCap size={compact ? 20 : 25} />
-      </div>
-      <div>
-        <p className="text-lg font-extrabold tracking-tight">Gabarita UECE</p>
-        {!compact && <p className="text-sm text-slate-500">Banco de questões</p>}
-      </div>
-    </Link>
-  );
-}
-
 function Chip({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-600">{children}</span>;
 }
@@ -569,11 +552,10 @@ function ToggleButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-        active
+      className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${active
           ? "border-blue-600 bg-blue-600 text-white"
           : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-      }`}
+        }`}
     >
       {children}
     </button>
@@ -596,11 +578,10 @@ function ModeOption({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-xl border p-4 text-left transition ${
-        active
+      className={`rounded-xl border p-4 text-left transition ${active
           ? "border-blue-600 bg-blue-50"
           : "border-slate-200 bg-white hover:border-slate-300"
-      }`}
+        }`}
     >
       <span className="block font-bold text-slate-900">{title}</span>
       <span className="mt-1 block text-sm leading-5 text-slate-500">{description}</span>
@@ -666,9 +647,8 @@ function Results({
                   type="button"
                   onClick={() => setReviewIndex(index)}
                   aria-label={`Revisar questão ${index + 1}`}
-                  className={`h-9 min-w-9 rounded-lg px-2 text-sm font-bold transition hover:scale-105 ${status} ${
-                    reviewIndex === index ? "ring-2 ring-slate-900 ring-offset-2" : ""
-                  }`}
+                  className={`h-9 min-w-9 rounded-lg px-2 text-sm font-bold transition hover:scale-105 ${status} ${reviewIndex === index ? "ring-2 ring-slate-900 ring-offset-2" : ""
+                    }`}
                 >
                   {index + 1}
                 </button>
