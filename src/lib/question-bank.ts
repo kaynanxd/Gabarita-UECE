@@ -5,6 +5,8 @@ type RawQuestion = {
   id: string;
   paperId: string;
   subject: string;
+  questionId: string;
+  resolution: string;
   statement: string;
   alternatives: { id: string; text: string }[];
   correctAlternativeId: string | null;
@@ -70,6 +72,7 @@ export type PracticeQuestion = {
   alternatives: { id: string; label: "A" | "B" | "C" | "D"; text: string }[];
   correctAlternativeId: string | null;
   answerStatus: RawQuestion["answerStatus"];
+  resolution?: string;
   year: number;
   semester: 1 | 2;
   phase: 1 | 2;
@@ -161,6 +164,16 @@ function readJsonl<T>(fileName: string): T[] {
     .map((line) => JSON.parse(line) as T);
 }
 
+function readResolutions(): Map<string, string> {
+  try {
+    return new Map(
+      readJsonl<RawResolution>("resolutions.jsonl").map((row) => [row.questionId, row.resolution]),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
 function readVisualManifest(): RawVisualManifest {
   try {
     const manifestPath = path.join(process.cwd(), "public", "question-assets", "manifest.json");
@@ -214,8 +227,10 @@ function loadQuestionBank(): QuestionBank {
   const occurrences = new Map(
     readJsonl<RawOccurrence>("occurrences.jsonl").map((occurrence) => [occurrence.questionId, occurrence]),
   );
+
   const visualManifest = readVisualManifest();
   const sharedTextsByQuestion = readSharedTextsByQuestion();
+  const resolutions = readResolutions();
 
   const questions = rawQuestions.flatMap((question): PracticeQuestion[] => {
     const paper = papers.get(question.paperId);
@@ -237,6 +252,7 @@ function loadQuestionBank(): QuestionBank {
       }),
       correctAlternativeId: question.correctAlternativeId,
       answerStatus: question.answerStatus,
+      resolution: resolutions.get(question.id),
       year: exam.year,
       semester: exam.semester,
       phase: paper.phase,
