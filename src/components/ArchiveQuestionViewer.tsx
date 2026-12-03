@@ -34,10 +34,10 @@ export function ArchiveQuestionViewer({ questions }: { questions: PracticeQuesti
               type="button"
               onClick={() => setCurrentIndex(index)}
               className={`rounded-lg px-2 py-2 text-sm font-bold transition ${index === currentIndex
-                  ? "bg-blue-600 text-white"
-                  : selected[item.id]
-                    ? "bg-blue-50 text-blue-700"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-blue-600 text-white"
+                : selected[item.id]
+                  ? "bg-blue-50 text-blue-700"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               aria-label={`Abrir questão ${item.number}`}
             >
@@ -113,8 +113,8 @@ export function ArchiveQuestionViewer({ questions }: { questions: PracticeQuesti
         {isRevealed && (
           <p
             className={`mt-6 rounded-xl border px-4 py-3 text-sm ${selectedAnswer === question.correctAlternativeId
-                ? "border-blue-200 bg-blue-50 text-blue-900"
-                : "border-amber-200 bg-amber-50 text-amber-900"
+              ? "border-blue-200 bg-blue-50 text-blue-900"
+              : "border-amber-200 bg-amber-50 text-amber-900"
               }`}
           >
             {selectedAnswer
@@ -134,6 +134,12 @@ export function ArchiveQuestionViewer({ questions }: { questions: PracticeQuesti
               {question.resolution}
             </p>
           </div>
+        )}
+
+        {isRevealed && !question.resolution && (
+          <p className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            Esta questão ainda não tem resolução comentada.
+          </p>
         )}
 
         <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-200 pt-6">

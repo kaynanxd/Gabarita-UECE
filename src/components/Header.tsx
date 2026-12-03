@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 
 export default function Header() {
@@ -16,10 +17,10 @@ export default function Header() {
                 </div>
 
                 <nav className="flex gap-6 ">
-                    <a href="/" className="hover:text-blue-600">Início</a>
-                    <a href="/praticar" className="hover:text-blue-600">Praticar</a>
-                    <a href="/acervo" className="hover:text-blue-600">Acervo</a>
-                    <a href="/sobre" className="hover:text-blue-600">Sobre</a>
+                    <Link href="/" className="hover:text-blue-600">Início</Link>
+                    <Link href="/praticar" className="hover:text-blue-600">Praticar</Link>
+                    <Link href="/acervo" className="hover:text-blue-600">Acervo</Link>
+                    <Link href="/sobre" className="hover:text-blue-600">Sobre</Link>
                 </nav>
 
             </div>

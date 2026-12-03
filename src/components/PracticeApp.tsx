@@ -275,19 +275,22 @@ export function PracticeApp({ filters }: { filters: FilterOptions }) {
           </div>
 
           {showFeedback && (
-            <div
-              className={`mt-6 rounded-xl border px-4 py-3 text-sm ${selectedAnswer === currentQuestion.correctAlternativeId
-                  ? "border-blue-200 bg-blue-50 text-blue-900"
-                  : "border-rose-500/40 bg-rose-500/10 text-rose-800"
-                }`}
-            >
-              {selectedAnswer === currentQuestion.correctAlternativeId
-                ? "Resposta correta!"
-                : `Resposta incorreta. A alternativa correta é ${currentQuestion.alternatives.find(
-                  (alternative) => alternative.id === currentQuestion.correctAlternativeId
-                )?.label ?? "indisponível"
-                }.`}
-            </div>
+            <>
+              <div
+                className={`mt-6 rounded-xl border px-4 py-3 text-sm ${selectedAnswer === currentQuestion.correctAlternativeId
+                    ? "border-blue-200 bg-blue-50 text-blue-900"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-800"
+                  }`}
+              >
+                {selectedAnswer === currentQuestion.correctAlternativeId
+                  ? "Resposta correta!"
+                  : `Resposta incorreta. A alternativa correta é ${currentQuestion.alternatives.find(
+                    (alternative) => alternative.id === currentQuestion.correctAlternativeId
+                  )?.label ?? "indisponível"
+                  }.`}
+              </div>
+              <Resolution text={currentQuestion.resolution} />
+            </>
           )}
 
           <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-6">
@@ -724,7 +727,26 @@ function ReviewQuestion({
           );
         })}
       </div>
+
+      <Resolution text={question.resolution} />
     </article>
+  );
+}
+
+function Resolution({ text }: { text?: string }) {
+  if (!text) {
+    return (
+      <p className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-left text-sm text-slate-500">
+        Esta questão ainda não tem resolução comentada.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-left">
+      <p className="mb-2 text-sm font-bold text-slate-700">Resolução</p>
+      <p className="whitespace-pre-line text-sm leading-7 text-slate-800">{text}</p>
+    </div>
   );
 }
 

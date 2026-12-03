@@ -5,12 +5,18 @@ type RawQuestion = {
   id: string;
   paperId: string;
   subject: string;
-  questionId: string;
-  resolution: string;
   statement: string;
   alternatives: { id: string; text: string }[];
   correctAlternativeId: string | null;
   answerStatus: "PRELIMINARY" | "OFFICIAL" | "CHANGED" | "ANNULLED" | "UNAVAILABLE";
+};
+
+type RawResolution = {
+  questionId: string;
+  paperId: string;
+  subject: string;
+  correctAlternativeId: string | null;
+  resolution: string;
 };
 
 type RawPaper = {
@@ -165,13 +171,23 @@ function readJsonl<T>(fileName: string): T[] {
 }
 
 function readResolutions(): Map<string, string> {
+  const map = new Map<string, string>();
   try {
-    return new Map(
-      readJsonl<RawResolution>("resolutions.jsonl").map((row) => [row.questionId, row.resolution]),
-    );
+    const lines = readFileSync(path.join(dataDirectory, "resolutions.jsonl"), "utf8")
+      .split(/\r?\n/)
+      .filter(Boolean);
+
+    lines.forEach((line, index) => {
+      try {
+        const row = JSON.parse(line) as RawResolution;
+        if (row.questionId && row.resolution) map.set(row.questionId, row.resolution);
+      } catch {
+        console.warn(`resolutions.jsonl: linha ${index + 1} inválida`);
+      }
+    });
   } catch {
-    return new Map();
   }
+  return map;
 }
 
 function readVisualManifest(): RawVisualManifest {
