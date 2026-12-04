@@ -11,6 +11,14 @@ type RawQuestion = {
   answerStatus: "PRELIMINARY" | "OFFICIAL" | "CHANGED" | "ANNULLED" | "UNAVAILABLE";
 };
 
+type RawResolution = {
+  questionId: string;
+  paperId: string;
+  subject: string;
+  correctAlternativeId: string | null;
+  resolution: string;
+};
+
 type RawPaper = {
   id: string;
   examId: string;
@@ -70,6 +78,7 @@ export type PracticeQuestion = {
   alternatives: { id: string; label: "A" | "B" | "C" | "D"; text: string }[];
   correctAlternativeId: string | null;
   answerStatus: RawQuestion["answerStatus"];
+  resolution?: string;
   year: number;
   semester: 1 | 2;
   phase: 1 | 2;
@@ -161,6 +170,26 @@ function readJsonl<T>(fileName: string): T[] {
     .map((line) => JSON.parse(line) as T);
 }
 
+function readResolutions(): Map<string, string> {
+  const map = new Map<string, string>();
+  try {
+    const lines = readFileSync(path.join(dataDirectory, "resolutions.jsonl"), "utf8")
+      .split(/\r?\n/)
+      .filter(Boolean);
+
+    lines.forEach((line, index) => {
+      try {
+        const row = JSON.parse(line) as RawResolution;
+        if (row.questionId && row.resolution) map.set(row.questionId, row.resolution);
+      } catch {
+        console.warn(`resolutions.jsonl: linha ${index + 1} inválida`);
+      }
+    });
+  } catch {
+  }
+  return map;
+}
+
 function readVisualManifest(): RawVisualManifest {
   try {
     const manifestPath = path.join(process.cwd(), "public", "question-assets", "manifest.json");
@@ -214,8 +243,10 @@ function loadQuestionBank(): QuestionBank {
   const occurrences = new Map(
     readJsonl<RawOccurrence>("occurrences.jsonl").map((occurrence) => [occurrence.questionId, occurrence]),
   );
+
   const visualManifest = readVisualManifest();
   const sharedTextsByQuestion = readSharedTextsByQuestion();
+  const resolutions = readResolutions();
 
   const questions = rawQuestions.flatMap((question): PracticeQuestion[] => {
     const paper = papers.get(question.paperId);
@@ -237,6 +268,7 @@ function loadQuestionBank(): QuestionBank {
       }),
       correctAlternativeId: question.correctAlternativeId,
       answerStatus: question.answerStatus,
+      resolution: resolutions.get(question.id),
       year: exam.year,
       semester: exam.semester,
       phase: paper.phase,

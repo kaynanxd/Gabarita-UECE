@@ -8,6 +8,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { getArchive } from "@/lib/question-bank";
+import Header from "@/components/Header";
 
 export default function ArchivePage() {
   const archive = getArchive();
@@ -17,25 +18,7 @@ export default function ArchivePage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">
-              <GraduationCap size={22} />
-            </span>
-            <span>
-              <span className="block font-extrabold">Gabarita UECE</span>
-              <span className="block text-xs text-slate-500">Banco de questões</span>
-            </span>
-          </Link>
-          <Link
-            href="/praticar"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
-          >
-            Praticar
-          </Link>
-        </div>
-      </header>
+      <Header></Header>
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <p className="text-sm font-bold uppercase tracking-wider text-blue-700">Acervo</p>
